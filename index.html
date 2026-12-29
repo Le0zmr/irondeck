@@ -491,8 +491,6 @@ button,.fchip,.btn,.gymopt,.opt{touch-action:manipulation;-webkit-tap-highlight-
         <dt>Sabbia e magnesite: corpo libero</dt><dd>Parallele: dip, flessioni e trazioni.</dd>
         <dt>Oro lucido con la stella: tecnica speciale</dt><dd>Superserie, 21, a scalare e 50 alzate.</dd>
         <dt>Sigillo «OS»: old school</dt><dd>Un classico della vecchia scuola, in qualunque tipo di carta.</dd>
-        <dt>«!» arancione: attenzione al polso</dt><dd>Esercizi che di solito sollecitano il flessore ulnare. Non è un divieto: è un avviso.</dd>
-        <dt>Sigillo verde «✓»: tendine ok</dt><dd>Esercizi nuovi pensati per sollecitarlo poco (presa neutra o cinghie al posto della presa). Non è una garanzia.</dd>
         <dt>Sigillo «PL»: powerlifting</dt><dd>Gli alzati di gara e le loro varianti: panca, squat e stacco. Può stare vicino a «OS».</dd>
       </dl>
       <p class="small">«3×» è il numero di serie. In basso a destra c'è la parte di muscolo.</p>
@@ -521,19 +519,7 @@ button,.fchip,.btn,.gymopt,.opt{touch-action:manipulation;-webkit-tap-highlight-
     </div>
   </details>
 
-  <details class="g">
-    <summary>Polso sensibile: cosa significano «!» e «✓»</summary>
-    <div class="gbody">
-      <p class="small">Compare solo se, nelle impostazioni del piano, hai attivato «Polso o avambraccio sensibile».</p>
-      <p>Il flessore ulnare del carpo piega il polso e lo inclina verso il mignolo, e lavora anche per stabilizzarlo quando stringi o tiri. Per questo le irritazioni da sovraccarico si sentono lungo l'avambraccio dal lato del mignolo.</p>
-      <dl>
-        <dt>«!» arancione</dt><dd>Curl, esercizi con presa forte che tira (rematori, trazioni, stacchi, scrollate), appoggi sul polso (dip, flessioni) e movimenti che ruotano il polso sotto carico. Il «!» non vieta niente: ti ricorda di andare piano e di fermarti se senti il tendine.</dd>
-        <dt>«✓» verde</dt><dd>Esercizi nuovi con presa neutra (palmi uno di fronte all'altro), con le cinghie da sollevamento o con la corda. Sollecitano molto meno il tendine, ma nessun esercizio è garantito: la ripresa la decide il medico.</dd>
-        <dt>I bicipiti</dt><dd>Non ho trovato curl che non carichino il polso, quindi non c'è nessuna carta verde per i bicipiti.</dd>
-      </dl>
-      <p class="small">Fonti: non esistono liste di esercizi «sicuri» per questo tendine. Ho classificato per meccanismo, in base a quello che si sa della sua funzione e dei movimenti che lo irritano. Da leggere: <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2738660/" target="_blank" rel="noopener">caso di tendinite del flessore ulnare</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/32115090/" target="_blank" rel="noopener">dolore ulnare negli sportivi</a>, <a href="https://www.hingehealth.com/resources/articles/ulnar-wrist-pain" target="_blank" rel="noopener">guida sul dolore ulnare del polso</a>.</p>
-    </div>
-  </details>
+  
 
   <details class="g">
     <summary>Powerlifting: come imparare</summary>
@@ -1513,7 +1499,9 @@ $("pltoggle").addEventListener("click", () => {
   save(); syncPL(); show(store.day, false);
 });
 /* ===== onboarding, palestra, piano ===== */
-function wristOn(){ return !!(store.profile && store.profile.wrist); }
+/* ADMIN: mettere true per riattivare tutto quello che riguarda il polso (avvisi «!» e «✓», filtri, domanda iniziale, guida) */
+const WRIST_UI = false;
+function wristOn(){ return WRIST_UI && !!(store.profile && store.profile.wrist); }
 function defaultDay(){ const wd = (WD+6)%7; let i = DAYS.findIndex(d => d.wd === wd); if (i < 0) i = DAYS.findIndex(d => d.wd > wd); return i < 0 ? 0 : i; }
 function updateHead(){
   $("eyebrow").textContent = DAYS.length ? (store.splitName ? clean(store.splitName, 30) : "Il tuo piano") + " · " + DAYS.length + " giorni" : "Il tuo piano";
@@ -1577,9 +1565,10 @@ function renderOnb0(){
   <h4 class="obh">Cardio a fine seduta</h4>${ch("cardio", [[0,"Nessuno"],[1,"1 volta"],[2,"2 volte"],[3,"3 volte"]], v => ob.cardio === +v)}
   <p class="small">Le macchine e gli esercizi dipendono dalla palestra. Il cardio è una carta: la scegli tu, come gli altri esercizi.</p>
   <h4 class="obh">Dove ti alleni?</h4>${gymBlock(ob.gym, ob.custom)}
-  <h4 class="obh">Polso o avambraccio sensibile?</h4>
+  ${WRIST_UI ? `  <h4 class="obh">Polso o avambraccio sensibile?</h4>
   <div class="obg"><button class="fchip" type="button" data-ob="wrist" aria-pressed="${ob.wrist}">Sì, segnami gli esercizi che lo sollecitano</button></div>
   <p class="small">Se lo attivi, le carte rischiose per il flessore ulnare del polso hanno un «!» e quelle a presa neutra o con cinghie un «✓». Non sostituisce il parere del medico.</p>
+` : ""}
   <div class="acts2"><button class="btn solid" type="button" data-act="obgo"${okd ? "" : " disabled"}>${store.profile ? "Rifai il piano" : "Crea il mio piano"}</button></div>
   ${store.profile ? `<p class="small">Rifare il piano azzera mazzi e salvataggi. Per cambiare solo palestra usa il tasto con la palestra in alto.</p>` : ""}
   ${okd ? "" : `<p class="small">Scegli da 2 a 6 giorni e salva i gruppi.</p>`}`;
