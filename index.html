@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111418"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IRONDECK">
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a1219"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IRONDECK">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>IRONDECK · Il tuo piano</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -426,6 +426,52 @@ button,.fchip,.btn,.gymopt,.opt{touch-action:manipulation;-webkit-tap-highlight-
 .fchip,.btn{transition:background-color .12s,color .12s,border-color .12s}
 .fchip:active,.btn:active{transform:scale(.97)}
 .btn.solid.danger{background:#d4351c;border-color:#d4351c;color:#fff}
+
+/* ===== estetica: vetro leggero, sfumature verde-blu ===== */
+:root{
+  --aqua:linear-gradient(135deg,#0b9a8a 0%,#1f7fd6 55%,#2563eb 100%);
+  --aqua-soft:linear-gradient(135deg,#2fd18b,#2f7bff);
+  --glow1:rgba(47,209,139,.16); --glow2:rgba(47,123,255,.18);
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 46%);
+  --edge:inset 0 1px 0 rgba(255,255,255,.10); --lift:0 8px 22px rgba(0,0,0,.22);
+  --bg:#0a1219; --s1:#111c26; --s2:#172633; --line:#25394b; --ink:#eaf4f7; --muted:#8aa3b1;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){--bg:#e8f2f6; --s1:#ffffff; --s2:#f0f8fb; --line:#cfe1ea; --ink:#0f2230; --muted:#557082;
+    --glow1:rgba(47,209,139,.22); --glow2:rgba(47,123,255,.16); --sheen:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 50%);
+    --edge:inset 0 1px 0 rgba(255,255,255,.9); --lift:0 8px 20px rgba(24,70,100,.12)}
+}
+:root[data-theme="light"]{--bg:#e8f2f6; --s1:#ffffff; --s2:#f0f8fb; --line:#cfe1ea; --ink:#0f2230; --muted:#557082;
+  --glow1:rgba(47,209,139,.22); --glow2:rgba(47,123,255,.16); --sheen:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 50%);
+  --edge:inset 0 1px 0 rgba(255,255,255,.9); --lift:0 8px 20px rgba(24,70,100,.12)}
+body{background:radial-gradient(900px 520px at 8% -8%,var(--glow1),transparent 62%),radial-gradient(800px 480px at 100% 2%,var(--glow2),transparent 58%),var(--bg);background-attachment:fixed}
+body::before{background:transparent}
+.dock{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tab,.ibtn,.timer button,.btn,.chip,.fchip,.dot,.gymopt,.opt{background-image:var(--sheen);box-shadow:var(--edge)}
+.tab,.ibtn{background-color:var(--s1)}
+.tab[aria-selected="true"]{background:var(--aqua);color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(31,127,214,.35)}
+.tab[aria-selected="true"] .dd i{background:#fff}
+.tab.today{border-color:#2f7bff}
+.sbody,.panel,details.g{background-image:var(--sheen);box-shadow:var(--edge),var(--lift);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.panel{border-radius:26px 26px 0 0;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.scrim{background:rgba(5,14,22,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.btn.solid,.btn.use{background:var(--aqua);color:#fff;border-color:transparent;text-shadow:0 1px 0 rgba(0,0,0,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 6px 16px rgba(31,127,214,.3)}
+.btn.solid:disabled,.btn.use:disabled{background:var(--s2);color:var(--muted);box-shadow:none;text-shadow:none}
+.btn.solid.danger{background:linear-gradient(135deg,#e5482c,#c42b16);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.fchip[aria-pressed="true"],.gtab[aria-pressed="true"]{background-image:var(--aqua);background-color:#1f7fd6;color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.gymopt[aria-pressed="true"]{border-color:#2f7bff;box-shadow:inset 0 0 0 1px #2f7bff,var(--edge)}
+.prog{background:color-mix(in srgb,var(--line) 80%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.prog i{background:var(--aqua-soft);box-shadow:0 0 10px rgba(47,209,139,.5)}
+.ver{background:var(--aqua);color:#fff}
+.dot{background-color:color-mix(in srgb,var(--s1) 70%,transparent)}
+.timer{background:color-mix(in srgb,var(--s1) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.timer button{background-color:var(--s1)}
+.lgrow input{background:var(--s2);box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+.gtoast{background:var(--aqua);color:#fff;box-shadow:0 10px 26px rgba(31,127,214,.4)}
+.lgtoast,.coachline b{color:#1f9d78}
+.cc-bar i{background:var(--aqua-soft)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline-color:#2f7bff}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
 <div class="wrap">
