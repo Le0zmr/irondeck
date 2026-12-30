@@ -488,9 +488,9 @@ body::before{background:transparent}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline-color:#2f7bff}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 .detail{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -8px 20px rgba(20,70,120,.18)}
-.lgrow{grid-template-columns:64px 1fr 1fr 44px}
-.lgrows.nokg .lgrow{grid-template-columns:64px 1fr 44px}
-.lgtick{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background-color:var(--s1);color:var(--muted);font:800 1.05rem var(--body);cursor:pointer;align-self:end;padding:0}
+.lgrow{grid-template-columns:46px 1fr 1fr}
+.lgrows.nokg .lgrow{grid-template-columns:46px 1fr}
+.lgtick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background-color:var(--s1);color:var(--muted);font:700 1rem var(--mono);cursor:pointer;align-self:end;padding:0}
 .lgtick.on{background-image:var(--gloss),var(--aqua);background-color:#1f7fd6;color:#fff;border-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(31,127,214,.35)}
 .lgtimer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px;padding:8px 12px;border-radius:16px;background:var(--s2);border:1px solid var(--line);box-shadow:inset 0 2px 4px rgba(0,30,60,.12)}
 .lgtimer b{font:700 1.5rem var(--mono);min-width:3.6ch}
@@ -1660,7 +1660,7 @@ function openReset(){
 function resetAll(){
   try { localStorage.removeItem(KEY); } catch(e) {}
   Object.keys(store).forEach(k => delete store[k]);
-  Object.assign(store, {mode:"deck", day:0, theme:"", pick:{}, done:{}, sets:{}, extras:{}, log:[], saved:{}, pl:false, profile:null, gym:GYMS[0].id, custom:[], note:"", logx:{}});
+  Object.assign(store, {mode:"deck", day:0, theme:"", pick:{}, done:{}, sets:{}, extras:{}, log:[], saved:{}, pl:false, profile:null, gym:GYMS[0].id, custom:[], note:"", logx:{}, draft:{}});
   document.documentElement.removeAttribute("data-theme"); delete document.documentElement.dataset.theme;
   DAYS = []; syncGym(); buildTabs(); updateHead(); closeSheet(); show(0, false); openOnb();
 }
@@ -1863,15 +1863,16 @@ function openLog(key){
   const prevKg = e && e.sets[0] ? e.sets[0][0] : 0, startKg = sg && sg.type === "up" && incFor(it.id) && prevKg > 0 ? prevKg + incFor(it.id) : (sg && sg.type === "down" && incFor(it.id) && prevKg > 0 ? Math.max(incFor(it.id), rndTo(prevKg * 0.93, incFor(it.id))) : prevKg);
   const cur0 = store.done[key] ? lg.n : Math.min(store.sets[key] || 0, lg.n);
   ctx.ticks = Array.from({length:lg.n}, (_, i) => i < cur0); ctx.rest = secs(lg.r.r) || 90; ctx.tickUsed = false;
-  const bw = isBw(it.id), wOn = !bw || prevKg > 0;
+  const dft = store.draft && store.draft[key] && (Date.now() - store.draft[key].t < 18 * 3600 * 1000) ? store.draft[key] : null;
+  const bw = isBw(it.id), wOn = dft && bw ? !!dft.w : (!bw || prevKg > 0);
   ctx.bw = bw; ctx.w = wOn;
   let rows = "";
   for (let i = 0; i < lg.n; i++) {
     const ps = e && e.sets[i];
-    rows += `<div class="lgrow"><span class="lgn">Serie ${i + 1}</span>
-      <label class="lgkg">${bw ? "zavorra kg" : "kg"}<input type="text" inputmode="decimal" data-lg="kg" data-i="${i}" value="${startKg ? fmtKg(startKg) : ""}" placeholder="${ps && ps[0] ? fmtKg(ps[0]) : "0"}"></label>
-      <label>ripetizioni<input type="text" inputmode="numeric" data-lg="rep" data-i="${i}" placeholder="${ps ? ps[1] : lg.rg.lo}"></label>
-      <button class="lgtick${ctx.ticks[i] ? " on" : ""}" type="button" data-lg-act="tick" data-i="${i}" aria-pressed="${ctx.ticks[i]}" aria-label="Serie ${i + 1} fatta">✓</button></div>`;
+    const dr = dft && dft.rows && dft.rows[i];
+    rows += `<div class="lgrow"><button class="lgtick${ctx.ticks[i] ? " on" : ""}" type="button" data-lg-act="tick" data-i="${i}" aria-pressed="${ctx.ticks[i]}" aria-label="Serie ${i + 1} fatta">${i + 1}</button>
+      <label class="lgkg">${bw ? "zavorra kg" : "kg"}<input type="text" inputmode="decimal" data-lg="kg" data-i="${i}" value="${dr ? esc(dr[0]) : (startKg ? fmtKg(startKg) : "")}" placeholder="${ps && ps[0] ? fmtKg(ps[0]) : "0"}"></label>
+      <label>ripetizioni<input type="text" inputmode="numeric" data-lg="rep" data-i="${i}" value="${dr ? esc(dr[1]) : ""}" placeholder="${ps ? ps[1] : lg.rg.lo}"></label></div>`;
   }
   const last = e ? `Ultima volta (${new Date(e.t).toLocaleDateString("it-IT", {day:"numeric", month:"short"})}): ${e.sets.map(s => (s[0] ? fmtKg(s[0]) + " kg × " : "") + s[1]).join(", ")}` : "Prima volta che lo registri.";
   sbody.innerHTML = `<p class="lgrange">Range: <b>${lg.rg.lo === lg.rg.hi ? lg.rg.lo : lg.rg.lo + "-" + lg.rg.hi} ripetizioni</b> · ${lg.n} serie</p>
@@ -1879,7 +1880,7 @@ function openLog(key){
     ${sg ? `<p class="coachline"><b>Coach</b> ${esc(sg.text)}.</p>` : ""}
     ${bw ? `<div class="obg"><button class="fchip" type="button" data-lg-act="togw" aria-pressed="${wOn}">Con zavorra</button></div><p class="small">Corpo libero: segna solo le ripetizioni. Se aggiungi zavorra, spunta e scrivi i kg.</p>` : ""}
     <div class="lgtimer" id="lgtimer"><b id="lgtt">${esc(tt.textContent)}</b><button type="button" class="btn" data-lg-act="tgo">Avvia ${ctx.rest}″</button><button type="button" class="btn" data-lg-act="tplus">+15″</button><button type="button" class="btn" data-lg-act="tstop">Stop</button></div>
-    <p class="small">Tocca ✓ quando finisci una serie: si segna sul mazzo e parte il recupero.</p>
+    <p class="small">Tocca il cerchio quando finisci una serie: si segna sul mazzo e parte il recupero. Le cifre si salvano da sole, anche se esci. Premi Salva a fine esercizio per metterle nello storico.</p>
     <div class="lgrows${wOn ? "" : " nokg"}">${rows}</div>
     <div class="lgtoast" id="lgtoast" aria-live="polite"></div>
     <div class="acts2"><button class="btn solid" type="button" data-lg-act="save">Salva</button></div>`;
@@ -1896,6 +1897,7 @@ function saveLog(){
   const e1 = en => Math.max(0, ...en.sets.filter(s => s[0] > 0).map(s => s[0] * (1 + s[1] / 30)));
   const prev = Math.max(0, ...arr.map(e1)), entry = {t:Date.now(), g, sets:rows};
   arr.push(entry); if (arr.length > 40) arr.shift();
+  if (store.draft) delete store.draft[key];
   const dn = ctx.tickUsed ? ctx.ticks.filter(Boolean).length : rows.length;
   store.sets[key] = Math.min(dn, n); if (dn >= n) store.done[key] = true; else delete store.done[key];
   save();
@@ -1903,6 +1905,14 @@ function saveLog(){
   closeSheet(); repaintSlot(key);
   gToast((pr ? "Nuovo record stimato! " : "Salvato. ") + (sg ? sg.short.charAt(0).toUpperCase() + sg.short.slice(1) + "." : ""));
 }
+if (!store.draft || typeof store.draft !== "object" || Array.isArray(store.draft)) store.draft = {};
+function saveDraft(){
+  if (!ctx || ctx.mode !== "log") return;
+  const rows = [...sbody.querySelectorAll(".lgrow")].map(r => [r.querySelector('[data-lg="kg"]').value, r.querySelector('[data-lg="rep"]').value]);
+  store.draft = store.draft || {};
+  store.draft[ctx.key] = {t:Date.now(), rows, w:!!ctx.w}; save();
+}
+sbody.addEventListener("input", ev => { if (ctx && ctx.mode === "log" && ev.target.closest("[data-lg]")) saveDraft(); });
 function syncLgT(){ const w = $("lgtimer"); if (!w) return; $("lgtt").textContent = tt.textContent; w.classList.toggle("go", timerEl.classList.contains("go")); }
 new MutationObserver(syncLgT).observe(tt, {childList:true, characterData:true, subtree:true});
 new MutationObserver(syncLgT).observe(timerEl, {attributes:true, attributeFilter:["class"]});
@@ -1920,7 +1930,7 @@ function logClick(ev){ const b = ev.target.closest("[data-lg-act]"); if (!b) ret
   if (a === "tgo") { startT(ctx.rest); return; }
   if (a === "tplus") { if (tEnd) { tEnd += 15000; tick(); } else startT(15); return; }
   if (a === "tstop") { stopT(); return; }
-  if (b.dataset.lgAct === "save") saveLog(); else if (b.dataset.lgAct === "togw") { ctx.w = !ctx.w; b.setAttribute("aria-pressed", ctx.w); const rows = sbody.querySelector(".lgrows"); if (rows) rows.classList.toggle("nokg", !ctx.w); } }
+  if (b.dataset.lgAct === "save") saveLog(); else if (b.dataset.lgAct === "togw") { ctx.w = !ctx.w; b.setAttribute("aria-pressed", ctx.w); const rows = sbody.querySelector(".lgrows"); if (rows) rows.classList.toggle("nokg", !ctx.w); saveDraft(); } }
 sbody.addEventListener("change", ev => {
   if (!ctx || ctx.mode !== "log") return;
   const inp = ev.target.closest("[data-lg]"); if (!inp) return;
